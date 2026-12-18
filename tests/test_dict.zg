@@ -1,0 +1,42 @@
+// Test: 'dict' type + .add method
+
+fn main() -> void [
+    // ── 1. plain dict declaration + indexing ──────────────────
+    my_dict: dict;
+    my_dict["Ali"] = 20;
+    my_dict["Hasan"] = 14;
+    zignt(zi"1.Ali={my_dict['Ali']} ");
+    zignt("\n");
+
+    // ── 2. .add(key, value) method ────────────────────────────
+    ages: dict;
+    ages.add("Reza", 16);
+    ages.add("Akbar", 12);
+    zignt(zi"2.Reza={ages['Reza']} Akbar={ages['Akbar']}");
+    zignt("\n");
+
+    // ── 3. mixed styles on the same dict ──────────────────────
+    scores: dict;
+    scores.add("math", 18);
+    scores["physics"] = 19;
+    zignt(zi"3.math={scores['math']} physics={scores['physics']}");
+    zignt("\n");
+
+    // ── 4. .add accepts various value kinds (storage) ─────────
+    mixed: dict;
+    mixed.add("count", 5);
+    mixed.add("name", "zg");       // boxed string value
+    mixed.add("ratio", 1.5);       // boxed float value
+    mixed.add("items", {1, 2});    // boxed list value
+    zignt(zi"4.count={mixed['count']}");   // int reads back exactly
+    zignt("\n");
+
+    students: dict;
+    students.add("Ali", {12, 13, 14});
+    students.add("Akbar", {14, 16, 13});
+    students.add("Reza", {10, 16, 18});
+
+    zignt("DICT TEST PASSED");
+];
+
+main();

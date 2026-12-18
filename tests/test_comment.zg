@@ -1,0 +1,39 @@
+// Test: multi-line comments [" ... "]
+
+fn helper() -> void [
+    zignt("active ");
+];
+
+helper();
+
+// 1. comment starting a line right after a '];' block:
+["while index < len(mylist)[
+    loop k: any, v: any in mylist[index] [
+        zignt(zi"Item {index} has key = {k} and value = {v}");
+    ];
+    zignt("\n");
+    index ++;
+];"]
+helper();
+
+// 2. comment containing quotes (must not end early):
+["This comment mentions a string: "x" and continues here."]
+helper();
+
+// 3. same-line comment after a statement:
+helper(); ["trailing note"]
+
+// 4. comment at the start of a function body (docstring style):
+fn commented() -> void [
+    ["docstring-style comment inside a function"]
+    zignt("in-fn ");
+];
+commented();
+
+// 5. string indexing must still work next to comments:
+d: dict = Nil;
+d["key"] = 7;
+["comment between statements"]
+zignt(zi"d={d['key']}");
+
+zignt("\nCOMMENT TEST PASSED");

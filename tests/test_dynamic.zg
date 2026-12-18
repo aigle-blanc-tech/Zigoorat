@@ -1,0 +1,26 @@
+// Test: dynamic collection iteration — dict stored in a list,
+// indexed inside a loop bound (the reported user example)
+
+fn main() -> void [
+    mylist: list = Nil;
+
+    loop i: int in 3:12[
+        mydict: dict = Nil;
+        mydict.add(zi"{i}", i*2);
+        mylist.append(mydict);
+    ];
+
+    index: int = 0;
+
+    while index < len(mylist)[
+        loop k: any, v: any in mylist[index] [
+            zignt(zi"Item {index} has key = {k} and value = {v}");
+        ];
+        zignt("\n");
+        index ++;
+    ];
+
+    zignt("DYNAMIC TEST PASSED");
+];
+
+main();

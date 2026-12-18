@@ -1,0 +1,38 @@
+// Test: 'zig' imports — calling functions from stdlib libraries
+
+zig math;
+zig stream;
+
+fn main() -> void [
+    // ── math.zg functions ─────────────────────────────────────
+    zigint(abs(-5));            // 5
+    zignt(" ");
+    zigint(max(3, 7));          // 7
+    zignt(" ");
+    zigint(min(3, 7));          // 3
+    zignt(" ");
+    zigint(pow(2, 10));         // 1024
+    zignt(" ");
+    zigint(factorial(5));       // 120 (recursive, imported)
+    zignt(" ");
+    zigint(gcd(12, 18));        // 6
+    zignt("\n");
+
+    // ── imported functions used inside expressions ────────────
+    a: int = max(abs(-3), pow(2, 3));   // max(3, 8) = 8
+    zigint(a);
+    zignt("\n");
+
+    // ── stream.zg functions ───────────────────────────────────
+    print_str("stream ok ");
+    zignt(repeat("ab", 3));     // ababab
+    zignt(" ");
+    print_newline();
+    line("via line()");         // appends \n itself
+    print_int(42);
+    print_newline();
+
+    zignt("IMPORT TEST PASSED");
+];
+
+main();

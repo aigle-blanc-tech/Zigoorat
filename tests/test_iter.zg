@@ -1,0 +1,90 @@
+// Test: iteration over collections — list, dict, arrays, while
+
+fn main() -> void [
+    // ── 1. while + len(list) index pattern ────────────────────
+    things: list;
+    things = {10, 20, 30};
+    i: int = 0;
+    while i < len(things) [
+        zigint(things[i] as int);
+        if i < 2 [ zignt("-"); ];
+        i += 1;
+    ];
+    zignt("\n");
+
+    // ── 2. loop over list elements (int declared) ─────────────
+    nums: list;
+    nums = {1, 2, 3, 4};
+    total: int = 0;
+    loop n: int in nums [
+        total += n;
+    ];
+    zigint(total);              // 10
+    zignt("\n");
+
+    // ── 3. loop over mixed list (float + string declared) ─────
+    mixed: list;
+    mixed = {1.5, 2.25, 3.125};
+    loop f: float in mixed [
+        zignt(zi"{f} ");
+    ];
+    zignt("\n");
+
+    words: list;
+    words = {1, 'two', 3};
+    loop w: string in words [
+        zignt(zi"[{w}]");       // non-strings unbox best-effort
+    ];
+    zignt("\n");
+
+    // ── 4. list element access + auto-unbox into typed vars ───
+    first: int = nums[0];       // auto-unbox any → int
+    zigint(first);              // 1
+    zignt(" ");
+    zigint(nums[len(nums) - 1] as int);   // explicit cast: 4
+    zignt("\n");
+
+    // ── 5. loop over int[] array (existing path) ──────────────
+    arr: int[];
+    arr[0] = 7;
+    arr[1] = 8;
+    s: int = 0;
+    loop v: int in arr [
+        s += v;
+    ];
+    zigint(s);                  // 15
+    zignt("\n");
+
+    // ── 6. dict key iteration ─────────────────────────────────
+    scores: dict;
+    scores.add("ali", 90);
+    scores.add("hasan", 85);
+    scores.add("reza", 78);
+    loop k: string in scores [
+        zignt(zi"{k}={scores[k]} ");
+    ];
+    zignt("\n");
+
+    // ── 7. dict keys as any ───────────────────────────────────
+    total_keys: int = 0;
+    loop k2: string in scores [
+        total_keys += 1;
+    ];
+    zigint(total_keys);         // 3
+    zignt("\n");
+
+    // ── 8. while over dict via key count ──────────────────────
+    d2: dict;
+    j: int = 0;
+    while j < len(d2) [
+        zignt("never ");        // empty dict → never runs
+        j += 1;
+    ];
+    d2.add("x", 1);
+    zignt("while-len ok");
+    zignt("\n");
+
+    zignt("ITER TEST PASSED");
+];
+
+main();

@@ -1,0 +1,92 @@
+// Test: 'any' dynamic return type
+
+struct Holder [
+    value: any;
+
+    fn _init(this, value: any) -> void [
+        this.value = value;
+    ];
+
+    fn show(this) -> void [
+        zignt(zi"6.value={this.value}");
+    ];
+];
+
+fn classify(x: int) -> any [
+    if x > 0 [
+        return "positive";        // string
+    ];
+    if x < 0 [
+        return -1;                // int
+    ];
+    return 0.0;                   // float
+];
+
+fn get_num(x: int) -> any [
+    if x == 1 [
+        return 42;
+    ];
+    return 3.5;
+];
+
+fn make_list() -> any [
+    l: list;
+    l = {1, 2, 3};
+    return l;
+];
+
+fn nothing() -> any [
+    return;                       // bare return → null
+];
+
+fn main() -> void [
+    // ── 1. different return types per branch ──────────────────
+    a: any = classify(5);
+    zignt(zi"1.a={a} ");          // a=positive
+    b: any = classify(-3);
+    zignt(zi"b={b} ");            // b=-1
+    c: any = classify(0);
+    zignt(zi"c={c} ");            // c=0
+    zignt("\n");
+
+    // ── 2. cast back with 'as' ────────────────────────────────
+    n: int = get_num(1) as int;
+    zigint(n);                    // 42
+    zignt(" ");
+    f: float = get_num(2) as float;
+    zignt(zi"{f}");               // 3.5
+    zignt("\n");
+
+    s: string = 99 as any as string;   // any → string
+    zignt(zi"2.s={s}");          // s=99
+    zignt("\n");
+
+    // ── 3. list through any ───────────────────────────────────
+    m: any = make_list();
+    zignt(zi"3.{m}");             // 3.[1, 2, 3]
+    zignt("\n");
+
+    // ── 4. null any: bare return + default init ───────────────
+    e: any = nothing();
+    zignt(zi"4.e={e}");           // 4.e=null
+    zignt("\n");
+
+    d: any;                       // uninitialized → null
+    zignt(zi"d={d}");             // d=null
+    zignt("\n");
+
+    // ── 5. assignment to an any variable boxes ────────────────
+    x: any = 10;
+    x = 'hello';
+    zignt(zi"5.{x}");             // 5.hello
+    zignt("\n");
+
+    // ── 6. any as a struct field ──────────────────────────────
+    h: Holder = Holder(value=7);
+    h.show();
+    zignt("\n");
+
+    zignt("6.ANY TEST PASSED");
+];
+
+main();

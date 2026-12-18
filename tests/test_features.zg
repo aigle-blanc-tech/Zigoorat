@@ -1,0 +1,40 @@
+// Test: unary operators, compound assignment, standalone if
+
+fn neg(x: int) -> int [
+    return -x;
+];
+
+fn main() -> void [
+    // unary minus (pattern: return -a)
+    a: int = 5;
+    zigint(neg(a));
+    zignt("\n");
+
+    // standalone if WITHOUT elif/else
+    if a > 0 [
+        zignt("positive");
+    ];
+    zignt("\n");
+
+    // compound assignments
+    b: int = 10;
+    b += 5;
+    zigint(b);
+    b -= 3;
+    zigint(b);
+    b *= 2;
+    zigint(b);
+    b /= 4;
+    zigint(b);
+    zignt("\n");
+
+    // while with compound assignment (pattern 12)
+    item: int = 3;
+    while item != 0 [
+        item -= 1;
+    ];
+    zigint(item);
+    zignt("\n");
+];
+
+main();

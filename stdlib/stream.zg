@@ -1,0 +1,26 @@
+// Zigoorat Standard Library: stream.zg
+// I/O and streaming utilities
+
+fn print_int(n: int) -> void [
+    zigint(n);
+];
+
+fn print_str(s: string) -> void [
+    zignt(s);
+];
+
+fn print_newline() -> void [
+    zignt("\n");
+];
+
+fn repeat(s: string, n: int) -> string [
+    result: string = "";
+    loop i: int in 0:n [
+        result = result + s;
+    ];
+    return result;
+];
+
+fn line(s: string) -> void [
+    zignt(s + "\n");
+];

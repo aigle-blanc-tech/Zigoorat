@@ -1,0 +1,79 @@
+// Test: nested collections — dict/list inside list and dict (Python-style)
+
+fn main() -> void [
+    // ── 1. the required example, exactly ──────────────────────
+    mydict: dict = Nil;
+
+    mydict.add("Ali", 23);
+    mydict.add("Hasan", 18);
+
+    mylist: list = Nil;
+
+    mylist.append(mydict);
+
+    zignt(mylist);              // [{Ali: 23, Hasan: 18}]
+    zignt("\n");
+
+    // ── 2. dict inside dict ───────────────────────────────────
+    inner: dict = Nil;
+    inner.add("x", 1);
+    inner.add("y", 2.5);
+    mydict.add("nested", inner);
+    zignt(zi"2.{mydict['nested']}");     // 2.{x: 1, y: 2.5}
+    zignt("\n");
+
+    // ── 3. list inside dict ───────────────────────────────────
+    mydict.add("items", {10, 20});
+    zignt(zi"3.{mydict['items']}");      // 3.[10, 20]
+    zignt("\n");
+
+    // ── 4. list inside list (mixed nesting) ───────────────────
+    outer: list = Nil;
+    outer.append({1, 2});
+    outer.append('text');
+    outer.append(3.5);
+    outer.append(true);
+    zignt(zi"4.{outer}");        // 4.[[1, 2], text, 3.5, true]
+    zignt("\n");
+
+    // ── 5. int[] inside list ──────────────────────────────────
+    nums: int[];
+    nums[0] = 7;
+    nums[1] = 8;
+    with_arr: list = Nil;
+    with_arr.append(nums);
+    zignt(zi"5.{with_arr}");     // 5.[[7, 8]]
+    zignt("\n");
+
+    // ── 6. iterating a list that contains a dict ──────────────
+    mixed2: list = Nil;
+    mixed2.append(mydict);
+    loop m: any in mixed2 [
+        zignt(zi"6.{m}");
+    ];
+    zignt("\n");
+
+    // ── 7. direct dict printing (new) ─────────────────────────
+    d2: dict = Nil;
+    d2.add("a", 1);
+    d2.add("b", 'two');
+    zignt(zi"7.{d2}");           // 7.{a: 1, b: two}
+    zignt("\n");
+    zignt(zi"7b.");
+    zignt(d2);                   // prints dict directly too
+    zignt("\n");
+
+    // ── 8. deep nesting: list of lists of dicts ───────────────
+    deep: list = Nil;
+    row: list = Nil;
+    cell: dict = Nil;
+    cell.add("v", 99);
+    row.append(cell);
+    deep.append(row);
+    zignt(zi"8.{deep}");         // 8.[[{v: 99}]]
+    zignt("\n");
+
+    zignt("NESTING TEST PASSED");
+];
+
+main();

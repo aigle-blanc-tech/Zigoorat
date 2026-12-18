@@ -1,0 +1,61 @@
+// Test: break, continue, nested loops, match fallthrough rules
+
+fn main() -> void [
+    // ── break: exits the innermost loop ─────────────────────────
+    i: int = 0;
+    while i < 10 [
+        i += 1;
+        if i == 4 [
+            break;
+        ];
+        zigint(i);
+    ];
+    zignt("\n");                      // prints: 1 2 3
+
+    // ── continue: skips to the next iteration ───────────────────
+    loop n: int in 0:6 [
+        if n % 2 == 0 [
+            continue;
+        ];
+        zigint(n);
+    ];
+    zignt("\n");                      // prints: 1 3 5
+
+    // ── nested loops: break exits ONLY the inner loop ───────────
+    loop a: int in 0:3 [
+        loop b: int in 0:5 [
+            if b == 2 [
+                break;
+            ];
+            zignt(zi"{a}{b}");
+        ];
+        zignt("|");
+    ];
+    zignt("\n");                      // prints: 0001|1011|2021|
+
+    // ── break exits the innermost loop (C-like semantics) ───────
+    loop k: int in 0:9 [
+        if k == 5 [
+            break;
+        ];
+        match k [
+            0 => zignt("zero");
+            default => zignt(zi"k={k}");
+        ];
+    ];
+    zignt("\n");                      // zero k=1 k=2 k=3 k=4 (stops at 5)
+
+    // ── inside a match, break exits the MATCH, not the loop ─────
+    loop m: int in 0:4 [
+        match m [
+            2 => break;               // exits the match only
+            default => zignt(zi"m={m}");
+        ];
+        zignt("x");
+    ];
+    zignt("\n");                      // m=0 m=1 x x m=3 x
+
+    zignt("CONTROL TEST PASSED");
+];
+
+main();

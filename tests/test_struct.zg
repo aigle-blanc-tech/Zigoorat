@@ -1,0 +1,54 @@
+// Test: Pattern 14 — structs, constructors, methods
+// Language rule: 'this' must be the FIRST parameter of _init and every method
+
+struct Person [
+    name: string;
+    familyname: string;
+    scores: list | int[];
+
+    // Constructor — 'this' is required as the first parameter
+    fn _init(this, name: string, familyname: string, scores: list | int[]) -> void [
+        this.name = name;
+        this.familyname = familyname;
+        this.scores = if scores [scores] else [{}];
+    ];
+
+    // Method — 'this' required, reads fields
+    fn mean_scores(this) -> float [
+        if this.scores [
+            mean: float = sum(this.scores) / len(this.scores);
+            return mean;
+        else [
+            return 0;
+        ];
+    ];
+
+    // Method with an extra parameter — string concatenation
+    fn full_name(this, separator: string) -> string [
+        return this.name + separator + this.familyname;
+    ];
+
+    // Method that mutates through 'this'
+    fn add_score(this, value: int) -> void [
+        this.scores.append(value);
+    ];
+];
+
+student: Person = Person(name='Hasan', familyname='Rezaie');
+student.scores = {12, 15, 18, 15};
+
+zignt(zi"name: {student.name} {student.familyname}, scores: {student.scores}, mean: {student.mean_scores()}");
+zignt("\n");
+
+zignt(zi"full: {student.full_name(' ')}");
+zignt("\n");
+
+student.scores.append(13);
+zignt(zi"new mean: {student.mean_scores()}");
+zignt("\n");
+
+student.add_score(20);
+zignt(zi"after add_score(20): {student.scores}, mean: {student.mean_scores()}");
+zignt("\n");
+
+zignt("STRUCT TEST PASSED");

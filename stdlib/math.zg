@@ -1,0 +1,47 @@
+// Zigoorat Standard Library: math.zg
+// Mathematical functions and constants
+
+fn abs(a: int) -> int [
+    if a < 0 [
+        return -a;
+    ];
+    return a;
+];
+
+fn max(a: int, b: int) -> int [
+    if a > b [
+        return a;
+    ];
+    return b;
+];
+
+fn min(a: int, b: int) -> int [
+    if a < b [
+        return a;
+    ];
+    return b;
+];
+
+fn pow(base: int, exp: int) -> int [
+    result: int = 1;
+    loop i: int in 0:exp [
+        result *= base;
+    ];
+    return result;
+];
+
+fn factorial(n: int) -> int [
+    if n <= 1 [
+        return 1;
+    ];
+    return n * factorial(n - 1);
+];
+
+fn gcd(a: int, b: int) -> int [
+    while b != 0 [
+        temp: int = b;
+        b = a % b;
+        a = temp;
+    ];
+    return a;
+];

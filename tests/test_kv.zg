@@ -1,0 +1,70 @@
+// Test: dict k+v loops, any-declared loops, Nil literal
+// (the user's required examples)
+
+fn main() -> void [
+    // ── 1. dict key+value loop: string, string ────────────────
+    scores: dict;
+    scores.add("ali", 90);
+    scores.add("hasan", 85);
+    scores.add("reza", 78);
+
+    loop k: string, v: string in scores [
+        zignt(zi"{k}={v} ");
+    ];
+    zignt("\n");
+
+    // ── 2. dict key+value loop: any, any ──────────────────────
+    loop k2: any, v2: any in scores [
+        zignt(zi"{k2}={v2} ");
+    ];
+    zignt("\n");
+
+    // ── 3. dict value reads are honest now (typed + any) ──────
+    n: int = scores["ali"];          // auto-unbox any → int
+    zigint(n);                       // 90
+    zignt(" ");
+    zigint(scores["hasan"] as int);  // 85
+    zignt(" ");
+    zignt(zi"{scores['reza']}");     // 78 via any → string
+    zignt("\n");
+
+    // ── 4. list loop declared as any ──────────────────────────
+    mixed: list;
+    mixed = {1.5, 2.25, 3.125};
+    loop f: float in mixed [
+        zignt(zi"{f} ");
+    ];
+    zignt("\n");
+
+    loop f2: any in mixed [
+        zignt(zi"{f2} ");
+    ];
+    zignt("\n");
+
+    // ── 5. mixed list, any-declared loop ──────────────────────
+    words: list;
+    words = {1, 'two', 3};
+    loop w: any in words [
+        zignt(zi"[{w}]");            // best-effort unboxing
+    ];
+    zignt("\n");
+
+    // ── 6. Nil literal ────────────────────────────────────────
+    words2: list = Nil;              // Null
+    my_dict2: dict = Nil;            // Null
+    nothing: any = Nil;
+
+    zigint(len(words2));             // 0
+    zigint(len(my_dict2));           // 0
+    zignt(" ");
+    zignt(zi"{nothing}");            // null
+    zignt("\n");
+
+    // Nil in expression position prints as null
+    zignt(zi"nil={Nil}");
+    zignt("\n");
+
+    zignt("KV/NIL TEST PASSED");
+];
+
+main();

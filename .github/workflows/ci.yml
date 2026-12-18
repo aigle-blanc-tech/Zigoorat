@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test-ubuntu:
+    name: Build & test (Ubuntu)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build compiler
+        run: make
+
+      - name: Run full test suite
+        run: make test
+
+  test-windows:
+    name: Build & smoke test (Windows)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build compiler (build.bat)
+        run: build.bat
+        shell: cmd
+
+      - name: Compile & run test programs
+        shell: cmd
+        run: |
+          zgc.exe tests\test_basic.zg -o tests\t1.exe
+          tests\t1.exe
+          zgc.exe tests\test_patterns.zg -o tests\tp.exe
+          tests\tp.exe
+          zgc.exe tests\test_struct.zg -o tests\ts.exe
+          tests\ts.exe

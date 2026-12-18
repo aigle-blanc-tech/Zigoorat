@@ -1,0 +1,158 @@
+// Test: ztry / zcatch / zthrow — error handling
+
+fn risky(x: int) -> int [
+    return 100 / x;
+];
+
+fn main() -> void [
+    // ── 1. automatic: division by zero is catchable ────────────
+    ztry [
+        d: int = 0;
+        q: int = risky(d);
+        zigint(q);                    // never runs
+    ] zcatch err: string [
+        zignt(zi"1. caught: {err}");
+    ];
+    zignt("\n");
+
+    // ── 2. explicit zthrow with interpolation ──────────────────
+    ztry [
+        zthrow(zi"custom failure at step {2 + 1}");
+        zignt("never printed");
+    ] zcatch e [
+        zignt(zi"2. got: {e}");
+    ];
+    zignt("\n");
+
+    // ── 3. zcatch without binding ──────────────────────────────
+    ztry [
+        zthrow("plain message");
+    ] zcatch [
+        zignt("3. handled plain error");
+    ];
+    zignt("\n");
+
+    // ── 4. normal flow: catch skipped when no error ────────────
+    ztry [
+        zignt("4. try ok");
+    ] zcatch [
+        zignt("4. should NOT print");
+    ];
+    zignt("\n");
+
+    // ── 5. nested: inner handles, outer continues ──────────────
+    ztry [
+        ztry [
+            zthrow("inner problem");
+        ] zcatch m: string [
+            zignt(zi"5. inner caught: {m}");
+        ];
+        zignt("5. outer continues");
+    ] zcatch [
+        zignt("5. outer caught (should NOT print)");
+    ];
+    zignt("\n");
+
+    // ── 6. rethrow from a catch propagates outward ─────────────
+    ztry [
+        ztry [
+            zthrow("deep");
+        ] zcatch mm: string [
+            zthrow(zi"rethrown: {mm}");
+        ];
+    ] zcatch outer: string [
+        zignt(zi"6. {outer}");
+    ];
+    zignt("\n");
+
+    // ── 7. modulo by zero is catchable too ─────────────────────
+    ztry [
+        z: int = 5 % 0;
+        zigint(z);
+    ] zcatch [
+        zignt("7. modulo guarded");
+    ];
+    zignt("\n");
+
+    // ── 8. assert failure is catchable ─────────────────────────
+    ztry [
+        assert(1 == 2, "one is not two");
+    ] zcatch a: string [
+        zignt(zi"8. {a}");
+    ];
+    zignt("\n");
+
+    // ── 9. loop + try: catch inside the loop keeps it running ──
+    loop i: int in 0:3 [
+        ztry [
+            if i == 1 [
+                zthrow("skip one");
+            ];
+            zignt(zi"9.i={i} ");
+        ] zcatch [
+            zignt(zi"9.caught@{i} ");
+        ];
+    ];
+    zignt("\n");
+
+    // ── 10. zfinally: runs on the normal path ──────────────────
+    ztry [
+        zignt("10.try ");
+    ] zcatch [
+        zignt("10.catch (must NOT print)");
+    ] zfinally [
+        zignt("10.finally ");
+    ];
+    zignt("\n");
+
+    // ── 11. zfinally: runs after a caught error ────────────────
+    ztry [
+        zthrow("boom");
+    ] zcatch e: string [
+        zignt(zi"11.caught {e} ");
+    ] zfinally [
+        zignt("11.finally ");
+    ];
+    zignt("\n");
+
+    // ── 12. zfinally WITHOUT zcatch: error propagates after ────
+    ztry [
+        ztry [
+            zthrow("deep");
+        ] zfinally [
+            zignt("12.inner-finally ");
+        ];
+        zignt("12.never ");
+    ] zcatch err: string [
+        zignt(zi"12.outer-caught: {err}");
+    ];
+    zignt("\n");
+
+    // ── 13. throw inside catch: finally still runs first ───────
+    ztry [
+        ztry [
+            zthrow("original");
+        ] zcatch m: string [
+            zthrow(zi"upgraded: {m}");
+        ] zfinally [
+            zignt("13.finally ");
+        ];
+    ] zcatch outer: string [
+        zignt(zi"13.{outer}");
+    ];
+    zignt("\n");
+
+    // ── 14. finally executes its own statements ────────────────
+    cnt: int = 0;
+    ztry [
+        cnt += 1;
+    ] zfinally [
+        cnt += 10;
+    ];
+    zigint(cnt);          // 11
+    zignt("\n");
+
+    zignt("ERROR TEST PASSED");
+];
+
+main();

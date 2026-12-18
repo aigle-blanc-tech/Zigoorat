@@ -1,0 +1,15 @@
+// Test: loop and while
+
+fn main() -> void [
+    loop i: int in 0:5 [
+        zigint(i);
+    ];
+
+    j: int = 3;
+    while j > 0 [
+        zigint(j);
+        j -= 1;
+    ];
+];
+
+main();
