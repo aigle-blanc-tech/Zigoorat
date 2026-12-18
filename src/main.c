@@ -88,9 +88,13 @@ static bool import_one(ZgProgram* prog, Parser* p, Arena* arena,
     long len = ftell(f);
     fseek(f, 0, SEEK_SET);
     char* src = (char*)malloc((size_t)len + 1);
-    fread(src, 1, (size_t)len, f);
-    src[len] = '\0';
+    size_t nread = fread(src, 1, (size_t)len, f);
+    src[nread] = '\0';
     fclose(f);
+    if ((long)nread != len) {          /* short read — treat as failure */
+        free(src);
+        return false;
+    }
 
     /* parse it and splice its declarations into the program */
     Parser sub;
@@ -351,7 +355,19 @@ int main(int argc, char** argv) {
         fprintf(stderr, "  output: '%s'\n", exe_name);
     }
 
-    /* Clean up temp file */
+    /* Report the result BEFORE releasing anything (exe_name is printed
+       in the success line — freeing first was a use-after-free) */
+    int ok = (ret == 0);
+    if (!ok) {
+        fprintf(stderr, "compilation failed\n");
+    } else {
+        if (zg_warnings > 0)
+            fprintf(stderr, "compiled with %d warning(s)\n", zg_warnings);
+        if (verbose)
+            fprintf(stderr, "success: '%s'\n", exe_name);
+    }
+
+    /* Clean up temp file and free memory — single point, after all use */
     remove(tmp_c);
     free(tmp_c);
     free(exe_name);
@@ -359,16 +375,5 @@ int main(int argc, char** argv) {
     free(c_source);
     arena_free(&arena);
 
-    if (ret != 0) {
-        fprintf(stderr, "compilation failed\n");
-        return 1;
-    }
-
-    if (zg_warnings > 0)
-        fprintf(stderr, "compiled with %d warning(s)\n", zg_warnings);
-
-    if (verbose)
-        fprintf(stderr, "success: '%s'\n", exe_name);
-
-    return 0;
+    return ok ? 0 : 1;
 }
